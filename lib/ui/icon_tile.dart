@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import 'game_art.dart';
 import 'theme.dart';
 
@@ -12,7 +11,7 @@ import 'theme.dart';
 class IconTile extends StatefulWidget {
   const IconTile({
     super.key,
-    required this.icon,
+    this.icon,
     required this.label,
     required this.color,
     required this.onTap,
@@ -24,9 +23,9 @@ class IconTile extends StatefulWidget {
     this.enabled = true,
     this.art,
     this.compact = false,
-  });
+  }) : assert(icon != null || art != null);
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
   final Color color;
   final VoidCallback onTap;
@@ -86,14 +85,9 @@ class _IconTileState extends State<IconTile>
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.size;
-    final base = widget.enabled ? widget.color : AppColors.grey;
-    final top = Color.lerp(base, Colors.white, 0.32)!;
-    final bottom = Color.lerp(base, Colors.black, 0.08)!;
-    final lip = Color.lerp(base, Colors.black, 0.30)!;
-    final r = s * 0.28;
-    const depth = 4.5;
-    final phase = (widget.label.hashCode % 628) / 100.0;
+      final s = widget.size;
+      const depth = 4.5;
+      final phase = (widget.label.hashCode % 628) / 100.0;
 
     Widget buildTile(double t) {
       final bobY = widget.enabled
@@ -107,29 +101,11 @@ class _IconTileState extends State<IconTile>
       final shimmerPhase = shifted < 0.42 ? shifted / 0.42 : -1.0;
 
       final artWidget = widget.art != null
-          ? (widget.compact
-                ? Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      4,
-                      3,
-                      4,
-                      math.max(13, s * 0.25),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: Transform.scale(
-                        scale: 1.35,
-                        child: GameArt(widget.art!, size: s * 0.74),
-                      ),
-                    ),
-                  )
-                : FittedBox(
-                    fit: BoxFit.contain,
-                    child: Transform.scale(
-                      scale: 1.22,
-                      child: GameArt(widget.art!, size: s * 0.9),
-                    ),
-                  ))
+          ? CandyArtWidget(
+              art: widget.art!,
+              size: s,
+              compact: widget.compact,
+            )
           : Icon(
               widget.icon,
               color: Colors.white,
@@ -147,132 +123,20 @@ class _IconTileState extends State<IconTile>
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // 3D bottom lip + colored glow shadow
               Positioned(
                 left: 5,
-                top: 4 + depth,
-                width: s,
-                height: s,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: lip,
-                    borderRadius: BorderRadius.circular(r),
-                    boxShadow: widget.enabled
-                        ? [
-                            BoxShadow(
-                              color:
-                                  (widget.active
-                                          ? const Color(0xFFFF6D00)
-                                          : base)
-                                      .withValues(
-                                        alpha: widget.active ? 0.52 : 0.34,
-                                      ),
-                              blurRadius: widget.active ? 12 : 7,
-                              offset: const Offset(0, 4),
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-              ),
-              // Main animated tile face
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 90),
-                curve: Curves.easeOutCubic,
-                left: 5,
-                top: _down ? 4.0 + depth - 1.0 : 4.0,
-                width: s,
-                height: s,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(r),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [top, base, bottom],
-                            stops: const [0.0, 0.52, 1.0],
-                          ),
-                          borderRadius: BorderRadius.circular(r),
-                          border: Border.all(
-                            color: widget.active
-                                ? const Color(0xFFFFEB3B)
-                                : Colors.white.withValues(alpha: 0.72),
-                            width: widget.active ? 2.6 : 1.5,
-                          ),
-                        ),
-                      ),
-                      // Top glass reflection
-                      Positioned(
-                        left: 4,
-                        right: 4,
-                        top: 3,
-                        height: s * 0.36,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(r * 0.8),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.36),
-                                Colors.white.withValues(alpha: 0.02),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Diagonal glossy shimmer sweep
-                      if (widget.enabled && shimmerPhase >= 0)
-                        FractionallySizedBox(
-                          widthFactor: 0.45,
-                          alignment: Alignment(
-                            -1.8 + shimmerPhase * 3.6,
-                            0,
-                          ),
-                          child: Transform.rotate(
-                            angle: 0.42,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.0),
-                                    Colors.white.withValues(alpha: 0.32),
-                                    Colors.white.withValues(alpha: 0.0),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      // Floating inner art / icon
-                      Transform.translate(
-                        offset: Offset(0, _down ? 1.0 : bobY),
-                        child: Center(child: artWidget),
-                      ),
-                      if (widget.compact)
-                        Positioned(
-                          left: 4,
-                          right: 4,
-                          bottom: 2,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Text(
-                              widget.label,
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.title(
-                                (s * 0.22).clamp(9.5, 12.5),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                top: 4,
+                child: CandyTileFace(
+                  size: s,
+                  color: widget.color,
+                  enabled: widget.enabled,
+                  active: widget.active,
+                  pressed: _down,
+                  depth: depth,
+                  shimmerPhase: shimmerPhase,
+                  offsetY: _down ? 1.0 : bobY,
+                  label: widget.compact ? widget.label : null,
+                  child: artWidget,
                 ),
               ),
               if (widget.dot) const Positioned(right: 0, top: 0, child: _Dot()),
@@ -295,7 +159,6 @@ class _IconTileState extends State<IconTile>
       onTapCancel: () => setState(() => _down = false),
       onTap: () {
         AudioService.instance.play(Sfx.button, volume: 0.6);
-        HapticService.instance.select();
         widget.onTap();
       },
       child: AnimatedScale(
@@ -374,6 +237,209 @@ class _CountBadge extends StatelessWidget {
       child: empty
           ? const Icon(Icons.add_rounded, color: Colors.white, size: 15)
           : Text('$count', style: AppText.title(14)),
+    );
+  }
+}
+
+/// Scales 3D icon artwork inside a candy tile to match [IconTile] framing.
+class CandyArtWidget extends StatelessWidget {
+  const CandyArtWidget({
+    super.key,
+    required this.art,
+    required this.size,
+    this.compact = false,
+  });
+
+  final String art;
+  final double size;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    if (compact) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          math.max(2.0, size * 0.08),
+          math.max(2.0, size * 0.06),
+          math.max(2.0, size * 0.08),
+          math.max(11.0, size * 0.25),
+        ),
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: Transform.scale(
+            scale: 1.35,
+            child: GameArt(art, size: size * 0.74),
+          ),
+        ),
+      );
+    }
+    return FittedBox(
+      fit: BoxFit.contain,
+      child: Transform.scale(
+        scale: 1.22,
+        child: GameArt(art, size: size * 0.9),
+      ),
+    );
+  }
+}
+
+/// Glossy 3D rounded candy tile surface with lip, top reflection, optional
+/// diagonal shimmer sweep, centered child/art, and optional bottom label.
+class CandyTileFace extends StatelessWidget {
+  const CandyTileFace({
+    super.key,
+    required this.size,
+    required this.color,
+    required this.child,
+    this.enabled = true,
+    this.active = false,
+    this.pressed = false,
+    this.depth = 4.5,
+    this.borderWidth,
+    this.shimmerPhase = -1.0,
+    this.offsetY = 0.0,
+    this.label,
+  });
+
+  final double size;
+  final Color color;
+  final Widget child;
+  final bool enabled;
+  final bool active;
+  final bool pressed;
+  final double depth;
+  final double? borderWidth;
+  final double shimmerPhase;
+  final double offsetY;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = enabled ? color : AppColors.grey;
+    final top = Color.lerp(base, Colors.white, 0.32)!;
+    final bottom = Color.lerp(base, Colors.black, 0.08)!;
+    final lip = Color.lerp(base, Colors.black, 0.30)!;
+    final r = size * 0.28;
+    final bw = borderWidth ?? (active ? 2.6 : (size * 0.032).clamp(1.4, 3.0));
+
+    return SizedBox(
+      width: size,
+      height: size + depth,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            top: depth,
+            width: size,
+            height: size,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: lip,
+                borderRadius: BorderRadius.circular(r),
+                boxShadow: enabled
+                    ? [
+                        BoxShadow(
+                          color: (active ? const Color(0xFFFF6D00) : base)
+                              .withValues(alpha: active ? 0.52 : 0.34),
+                          blurRadius: active ? 12 : 7,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
+          ),
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOutCubic,
+            left: 0,
+            top: pressed ? depth - 1.0 : 0.0,
+            width: size,
+            height: size,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(r),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [top, base, bottom],
+                        stops: const [0.0, 0.52, 1.0],
+                      ),
+                      borderRadius: BorderRadius.circular(r),
+                      border: Border.all(
+                        color: active
+                            ? const Color(0xFFFFEB3B)
+                            : Colors.white.withValues(alpha: 0.72),
+                        width: bw,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 4,
+                    right: 4,
+                    top: 3,
+                    height: size * 0.36,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(r * 0.8),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.36),
+                            Colors.white.withValues(alpha: 0.02),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (enabled && shimmerPhase >= 0)
+                    FractionallySizedBox(
+                      widthFactor: 0.45,
+                      alignment: Alignment(-1.8 + shimmerPhase * 3.6, 0),
+                      child: Transform.rotate(
+                        angle: 0.42,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withValues(alpha: 0.0),
+                                Colors.white.withValues(alpha: 0.32),
+                                Colors.white.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Transform.translate(
+                    offset: Offset(0, offsetY),
+                    child: Center(child: child),
+                  ),
+                  if (label != null)
+                    Positioned(
+                      left: 3,
+                      right: 3,
+                      bottom: 2,
+                      child: Text(
+                        label!,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.title((size * 0.22).clamp(9.0, 12.5)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

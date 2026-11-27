@@ -34,16 +34,16 @@ class AdConfig {
 
   // ---------- ASLI IDs (release se pehle yahan apni IDs lagayein) ----------
   static const String _realBannerAndroid =
-      'ca-app-pub-3328067470794492/1588150424';
+      'ca-app-pub-3328067470794492/9303795784';
   static const String _realBannerIos = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
 
   static const String _realInterstitialAndroid =
-      'ca-app-pub-3328067470794492/2397280151';
+      'ca-app-pub-3328067470794492/5420391093';
   static const String _realInterstitialIos =
       'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
 
   static const String _realRewardedAndroid =
-      'ca-app-pub-3328067470794492/6813544029';
+      'ca-app-pub-3328067470794492/9850590690';
   static const String _realRewardedIos =
       'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
 

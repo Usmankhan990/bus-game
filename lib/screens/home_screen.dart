@@ -11,7 +11,6 @@ import '../game/render/sprite_bank.dart';
 import '../models/city.dart';
 import '../services/ad_service.dart';
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import '../services/progress_service.dart';
 import '../ui/candy_button.dart';
 import '../ui/coin_pill.dart';
@@ -322,7 +321,6 @@ class _StarPill extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         AudioService.instance.play(Sfx.button, volume: 0.6);
-        HapticService.instance.light();
         onTap();
       },
       child: SizedBox(
@@ -395,7 +393,6 @@ class _CityPassportCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         AudioService.instance.play(Sfx.button, volume: 0.6);
-        HapticService.instance.light();
         onTap();
       },
       child: ConstrainedBox(
@@ -571,7 +568,6 @@ class _EventPodState extends State<_EventPod> {
       onTapUp: (_) => setState(() => _down = false),
       onTap: () {
         AudioService.instance.play(Sfx.button, volume: 0.6);
-        HapticService.instance.light();
         widget.onTap();
       },
       child: AnimatedScale(
@@ -831,7 +827,6 @@ class _DockTabState extends State<_DockTab> {
       onTapUp: (_) => setState(() => _down = false),
       onTap: () {
         AudioService.instance.play(Sfx.button, volume: 0.6);
-        HapticService.instance.light();
         widget.onTap();
       },
       child: AnimatedScale(

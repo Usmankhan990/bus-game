@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import '../services/progress_service.dart';
 import '../config/app_config.dart';
 import '../ui/candy_button.dart';
@@ -14,7 +13,7 @@ Future<void> showSettings(BuildContext context) => showGamePopup<void>(
   (context) => SettingsPanel(onClose: () => Navigator.of(context).pop()),
 );
 
-/// Settings: Music, Sound, Vibration ke hare toggle.
+/// Settings: Music aur Sound ke hare toggle.
 /// Game ke andar ho to neeche Home (narangi) aur Restart (hara).
 class SettingsPanel extends StatelessWidget {
   const SettingsPanel({
@@ -56,13 +55,6 @@ class SettingsPanel extends StatelessWidget {
             label: 'Sound',
             value: p.soundOn,
             onChanged: p.setSound,
-          ),
-          const Divider(color: AppColors.creamLine, height: 8),
-          _ToggleRow(
-            icon: Icons.vibration_rounded,
-            label: 'Vibration',
-            value: p.vibrationOn,
-            onChanged: p.setVibration,
           ),
           const SizedBox(height: 8),
           Center(
@@ -147,7 +139,7 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-/// Hara/grey gol toggle switch (tap sound + haptic)
+/// Hara/grey gol toggle switch (tap sound)
 class CandySwitch extends StatelessWidget {
   const CandySwitch({super.key, required this.value, required this.onChanged});
   final bool value;
@@ -158,7 +150,6 @@ class CandySwitch extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         AudioService.instance.play(Sfx.button);
-        HapticService.instance.select();
         onChanged(!value);
       },
       child: AnimatedContainer(

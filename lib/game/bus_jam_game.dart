@@ -9,7 +9,6 @@ import 'package:flame/game.dart';
 import '../models/bus_data.dart';
 import '../models/level_data.dart';
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import 'components/board_component.dart';
 import 'components/bus_component.dart';
 import 'components/hint_component.dart';
@@ -569,7 +568,6 @@ class BusJamGame extends FlameGame with TapCallbacks {
     // Gaadi bhar gayi: rawana
     final view = _slotViews[slot];
     AudioService.instance.play(Sfx.busDepart, volume: 0.6);
-    HapticService.instance.light();
     if (view == null) {
       model.depart(slot);
       return;
@@ -635,12 +633,10 @@ class BusJamGame extends FlameGame with TapCallbacks {
     if (model.isWon) {
       _ended = true;
       AudioService.instance.play(Sfx.win);
-      HapticService.instance.medium();
       callbacks.onWin();
     } else if (_isStuck) {
       _ended = true;
       AudioService.instance.play(Sfx.fail);
-      HapticService.instance.medium();
       callbacks.onFail();
     }
   }
@@ -676,12 +672,10 @@ class BusJamGame extends FlameGame with TapCallbacks {
         // Aage ja kar rukawat se takrao, hit sound & impact effect chale, aur wapis aao
         final blocker = model.blockerOf(bus);
         AudioService.instance.play(Sfx.tap, volume: 0.35);
-        HapticService.instance.light();
         view.bump(
           model.freeDistanceAhead(bus),
           onHit: () {
             AudioService.instance.play(Sfx.hitEffect, volume: 0.85);
-            HapticService.instance.medium();
             add(
               HitEffectComponent(
                 pos: view.bumpImpactPoint,
@@ -697,14 +691,12 @@ class BusJamGame extends FlameGame with TapCallbacks {
         view.shake();
         stripFlash = 1;
         AudioService.instance.play(Sfx.blocked, volume: 0.5);
-        HapticService.instance.medium();
         _showSlotFullNear(view);
       case LaunchStatus.notFound:
         break;
       case LaunchStatus.ok:
         AudioService.instance.play(Sfx.tap, volume: 0.5);
         AudioService.instance.play(Sfx.busMove, volume: 0.45);
-        HapticService.instance.light();
         _slotViews[r.slot] = view;
         view.driveTo(
           r.slot,
@@ -721,14 +713,12 @@ class BusJamGame extends FlameGame with TapCallbacks {
       view.shake();
       stripFlash = 1;
       AudioService.instance.play(Sfx.blocked, volume: 0.5);
-      HapticService.instance.medium();
       _showSlotFullNear(view);
       return;
     }
     if (r.status != LaunchStatus.ok) return;
     vipMode = false;
     AudioService.instance.play(Sfx.busMove, volume: 0.5);
-    HapticService.instance.medium();
     _slotViews[r.slot] = view;
     view.flyTo(r.slot, () => model.arrive(r.slot));
     callbacks.onVipUsed();
@@ -777,7 +767,6 @@ class BusJamGame extends FlameGame with TapCallbacks {
   void _openBonusSlot() {
     model.unlockSlot();
     _layout = null;
-    HapticService.instance.medium();
   }
 
   /// Band slot kholo (ad ya coins ke baad). Koi band na ho to naya slot.
@@ -834,7 +823,6 @@ class BusJamGame extends FlameGame with TapCallbacks {
       }
     }
     AudioService.instance.play(Sfx.tap);
-    HapticService.instance.medium();
     return true;
   }
 
@@ -869,7 +857,6 @@ class BusJamGame extends FlameGame with TapCallbacks {
         ..pop();
     }
     AudioService.instance.play(Sfx.tap);
-    HapticService.instance.medium();
     return true;
   }
 }

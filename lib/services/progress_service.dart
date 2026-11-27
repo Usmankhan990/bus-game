@@ -5,10 +5,9 @@ import '../config/app_config.dart';
 import '../models/booster_type.dart';
 import '../models/vehicle_skin.dart';
 import 'audio_service.dart';
-import 'haptic_service.dart';
 
 /// Player ka saara save hone wala data (shared_preferences mein).
-/// Level, coins, boosters, sound aur vibration. App band karke kholne par wahin se shuru.
+/// Level, coins, boosters, music aur sound. App band karke kholne par wahin se shuru.
 class ProgressService extends ChangeNotifier {
   ProgressService._();
   static final ProgressService instance = ProgressService._();
@@ -17,7 +16,6 @@ class ProgressService extends ChangeNotifier {
   static const _kCoins = 'coins';
   static const _kSound = 'sound_on';
   static const _kMusic = 'music_on';
-  static const _kVibration = 'vibration_on';
   static const _kStars = 'stars';
   static const _kSkins = 'skins_unlocked';
   static String _skinKey(int length) => 'skin_for_$length';
@@ -32,7 +30,6 @@ class ProgressService extends ChangeNotifier {
   int coins = AppConfig.startingCoins;
   bool soundOn = true;
   bool musicOn = true;
-  bool vibrationOn = true;
 
   /// Jeete hue levels ke kul stars (Garage mein gaadiyan kholne ke liye)
   int stars = 0;
@@ -52,7 +49,6 @@ class ProgressService extends ChangeNotifier {
       coins = p.getInt(_kCoins) ?? AppConfig.startingCoins;
       soundOn = p.getBool(_kSound) ?? true;
       musicOn = p.getBool(_kMusic) ?? true;
-      vibrationOn = p.getBool(_kVibration) ?? true;
       // Purane players: pehle se jeete levels ke andaze se stars
       stars = p.getInt(_kStars) ?? (level - 1) * 2;
       for (final id in p.getStringList(_kSkins) ?? const <String>[]) {
@@ -70,7 +66,6 @@ class ProgressService extends ChangeNotifier {
       debugPrint('Save data load nahi hua: $e');
     }
     AudioService.instance.enabled = soundOn;
-    HapticService.instance.enabled = vibrationOn;
     notifyListeners();
   }
 
@@ -162,13 +157,6 @@ class ProgressService extends ChangeNotifier {
     musicOn = on;
     AudioService.instance.setMusic(on);
     _prefs?.setBool(_kMusic, on);
-    notifyListeners();
-  }
-
-  void setVibration(bool on) {
-    vibrationOn = on;
-    HapticService.instance.enabled = on;
-    _prefs?.setBool(_kVibration, on);
     notifyListeners();
   }
 }

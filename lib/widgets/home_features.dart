@@ -46,9 +46,15 @@ class Reward {
 
 /// Inaam ki chhoti tasveer: sikkon ka dher aur/ya booster tile
 class RewardIcon extends StatelessWidget {
-  const RewardIcon(this.reward, {super.key, this.size = 40});
+  const RewardIcon(
+    this.reward, {
+    super.key,
+    this.size = 40,
+    this.showBoosterLabel = false,
+  });
   final Reward reward;
   final double size;
+  final bool showBoosterLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -95,20 +101,7 @@ class RewardIcon extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: boosterColor(b),
-                borderRadius: BorderRadius.circular(size * 0.28),
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-              child: Icon(
-                boosterIcon(b),
-                color: Colors.white,
-                size: size * 0.6,
-              ),
-            ),
+            BoosterBadge(type: b, size: size, showLabel: showBoosterLabel),
             Text('x${reward.boosterCount}', style: AppText.title(size * 0.42)),
           ],
         ),
@@ -139,7 +132,7 @@ Future<void> showRewardPopup(
       ribbonColor: AppColors.green,
       content: [
         const SizedBox(height: 6),
-        Center(child: RewardIcon(r, size: 64)),
+        Center(child: RewardIcon(r, size: 64, showBoosterLabel: true)),
         const SizedBox(height: 6),
       ],
       footer: [
@@ -929,7 +922,8 @@ class _ShopPopup extends StatelessWidget {
                       children: [
                         RewardIcon(
                           Reward(booster: t, boosterCount: _p.boosterCount(t)),
-                          size: 40,
+                          size: 48,
+                          showBoosterLabel: true,
                         ),
                         const SizedBox(height: 4),
                         CandyButton.secondary(

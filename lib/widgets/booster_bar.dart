@@ -5,17 +5,41 @@ import '../services/progress_service.dart';
 import '../ui/icon_tile.dart';
 import '../ui/theme.dart';
 
-IconData boosterIcon(BoosterType t) => switch (t) {
-  BoosterType.vip => Icons.flight_rounded,
-  BoosterType.sort => Icons.groups_rounded,
-  BoosterType.shuffle => Icons.shuffle_rounded,
-};
-
 Color boosterColor(BoosterType t) => switch (t) {
   BoosterType.vip => AppColors.orange,
   BoosterType.sort => AppColors.blue,
   BoosterType.shuffle => AppColors.purple,
 };
+
+/// Shared 3D booster icon tile matching the in-game [BoosterBar] artwork
+/// across Home, Shop, Daily Bonus, and Booster dialogs.
+class BoosterBadge extends StatelessWidget {
+  const BoosterBadge({
+    super.key,
+    required this.type,
+    this.size = 48,
+    this.showLabel = false,
+  });
+
+  final BoosterType type;
+  final double size;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return CandyTileFace(
+      size: size,
+      color: boosterColor(type),
+      depth: (size * 0.085).clamp(2.5, 5.0),
+      label: showLabel ? type.title : null,
+      child: CandyArtWidget(
+        art: type.key,
+        size: size,
+        compact: showLabel,
+      ),
+    );
+  }
+}
 
 /// Game screen ke neeche teen booster tiles (VIP, Sort, Shuffle).
 /// Compact size taa ke neeche space kam le aur board/arena ko zyada jagah mile.
@@ -40,7 +64,7 @@ class BoosterBar extends StatelessWidget {
             children: [
               for (final t in BoosterType.values)
                 IconTile(
-                  icon: active == t ? Icons.close_rounded : boosterIcon(t),
+                  icon: active == t ? Icons.close_rounded : null,
                   art: active == t ? null : t.key,
                   compact: true,
                   label: t.title,

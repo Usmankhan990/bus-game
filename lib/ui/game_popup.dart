@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import 'theme.dart';
 
 /// Popup kholna: peeche screen dim, popup "pop" (chhota se bada) ho kar khule
@@ -216,7 +215,6 @@ class CloseX extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         AudioService.instance.play(Sfx.button, volume: 0.6);
-        HapticService.instance.select();
         onTap();
       },
       child: Container(

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../services/ad_service.dart';
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import '../ui/candy_button.dart';
 import '../ui/coin_pill.dart';
 import '../ui/game_popup.dart';
@@ -192,23 +191,11 @@ class _FlyingCoinsState extends State<_FlyingCoins>
   )..forward();
   Offset? _from;
   Offset? _to;
-  int _landed = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-    _c.addListener(() {
-      // Har sikka pohanchne par halki awaaz
-      final landed = List.generate(
-        _count,
-        (i) => _t(i) >= 1,
-      ).where((x) => x).length;
-      if (landed > _landed) {
-        _landed = landed;
-        HapticService.instance.light();
-      }
-    });
   }
 
   void _measure() {

@@ -16,6 +16,7 @@ import 'package:bus_jam/screens/loading_screen.dart';
 import 'package:bus_jam/services/ad_service.dart';
 import 'package:bus_jam/services/progress_service.dart';
 import 'package:bus_jam/ui/theme.dart';
+import 'package:bus_jam/widgets/booster_bar.dart';
 import 'package:bus_jam/widgets/booster_shop_dialog.dart';
 import 'package:bus_jam/models/booster_type.dart';
 import 'package:bus_jam/widgets/garage.dart';
@@ -80,13 +81,15 @@ Widget _app(Widget home) => RepaintBoundary(
 Future<void> _homePopup(
   WidgetTester t,
   String name,
-  Future<void> Function(BuildContext) show,
-) async {
+  Future<void> Function(BuildContext) show, {
+  void Function()? verify,
+}) async {
   await t.pumpWidget(_app(const HomeScreen()));
   await _run(t, 0.4);
   final ctx = t.element(find.byType(HomeScreen));
   show(ctx);
   await _run(t, 0.6);
+  verify?.call();
   await _shot(t, name);
   Navigator.of(ctx).pop();
   await _run(t, 0.4);
@@ -137,10 +140,26 @@ void main() {
       await _run(t, 0.6);
       await _shot(t, '${label}_01_home');
 
-      await _homePopup(t, '${label}_02_daily', showDailyBonus);
+      await _homePopup(
+        t,
+        '${label}_02_daily',
+        showDailyBonus,
+        verify: () =>
+            expect(find.byType(BoosterBadge), findsAtLeastNWidgets(1)),
+      );
       await _homePopup(t, '${label}_03_freecoins', showFreeCoins);
       await _homePopup(t, '${label}_04_spin', showLuckySpin);
-      await _homePopup(t, '${label}_05_shop', showShop);
+      await _homePopup(
+        t,
+        '${label}_05_shop',
+        showShop,
+        verify: () {
+          expect(find.byType(BoosterBadge), findsNWidgets(3));
+          expect(find.byIcon(Icons.flight_rounded), findsNothing);
+          expect(find.byIcon(Icons.groups_rounded), findsNothing);
+          expect(find.byIcon(Icons.shuffle_rounded), findsNothing);
+        },
+      );
       await _homePopup(t, '${label}_06_noads', showNoAds);
       await _homePopup(t, '${label}_07_checkin', showCheckIn);
       await _homePopup(t, '${label}_08_settings', showSettings);
@@ -148,6 +167,10 @@ void main() {
         t,
         '${label}_09_booster',
         (c) => showBoosterShop(c, BoosterType.vip),
+        verify: () {
+          expect(find.byType(BoosterBadge), findsOneWidget);
+          expect(find.byIcon(Icons.flight_rounded), findsNothing);
+        },
       );
 
       await _homePopup(t, '${label}_09b_garage', showGarage);
@@ -184,6 +207,9 @@ void main() {
         ),
       );
       await _run(t, 0.6);
+      expect(find.text('Music'), findsOneWidget);
+      expect(find.text('Sound'), findsOneWidget);
+      expect(find.text('Vibration'), findsNothing);
       await _shot(t, '${label}_11_pause');
 
       await t.pumpWidget(

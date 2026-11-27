@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../services/audio_service.dart';
-import '../services/haptic_service.dart';
 import 'theme.dart';
 
 /// "Candy" 3D button: gol kinare, chamakdar 3D gradient, glossy shimmer sweep,
@@ -115,7 +114,6 @@ class _CandyButtonState extends State<CandyButton>
   void _tap() {
     if (widget.onPressed == null) return;
     AudioService.instance.play(Sfx.button, volume: 0.6);
-    HapticService.instance.select();
     widget.onPressed!();
   }
 

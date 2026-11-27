@@ -6,6 +6,7 @@ import '../services/progress_service.dart';
 import '../ui/candy_button.dart';
 import '../ui/coin_pill.dart';
 import '../ui/game_popup.dart';
+import '../ui/icon_tile.dart';
 import '../ui/theme.dart';
 import 'booster_bar.dart';
 
@@ -26,7 +27,7 @@ Future<bool> showBoosterShop(BuildContext context, BoosterType type) async {
   final got = await _showOffer(
     context,
     title: type.title,
-    icon: boosterIcon(type),
+    booster: type,
     color: boosterColor(type),
     description: boosterDescription(type),
     price: type.price,
@@ -48,7 +49,8 @@ Future<bool> showUnlockSlotDialog(BuildContext context) => _showOffer(
 Future<bool> _showOffer(
   BuildContext context, {
   required String title,
-  required IconData icon,
+  BoosterType? booster,
+  IconData? icon,
   required Color color,
   required String description,
   required int price,
@@ -57,6 +59,7 @@ Future<bool> _showOffer(
     context,
     (context) => _OfferPopup(
       title: title,
+      booster: booster,
       icon: icon,
       color: color,
       description: description,
@@ -69,14 +72,16 @@ Future<bool> _showOffer(
 class _OfferPopup extends StatefulWidget {
   const _OfferPopup({
     required this.title,
-    required this.icon,
+    this.booster,
+    this.icon,
     required this.color,
     required this.description,
     required this.price,
   });
 
   final String title;
-  final IconData icon;
+  final BoosterType? booster;
+  final IconData? icon;
   final Color color;
   final String description;
   final int price;
@@ -114,22 +119,15 @@ class _OfferPopupState extends State<_OfferPopup> {
       onClose: _busy ? null : () => Navigator.of(context).pop(false),
       content: [
         Center(
-          child: Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: widget.color,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.darker(widget.color, 0.4),
-                  offset: const Offset(0, 5),
+          child: widget.booster != null
+              ? BoosterBadge(type: widget.booster!, size: 84)
+              : CandyTileFace(
+                  size: 84,
+                  color: widget.color,
+                  borderWidth: 3.5,
+                  depth: 5.0,
+                  child: Icon(widget.icon, size: 50, color: Colors.white),
                 ),
-              ],
-            ),
-            child: Icon(widget.icon, size: 50, color: Colors.white),
-          ),
         ),
         const SizedBox(height: 10),
         PopupText(widget.description),
